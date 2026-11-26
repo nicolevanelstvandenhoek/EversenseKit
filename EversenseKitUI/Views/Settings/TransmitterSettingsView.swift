@@ -24,183 +24,187 @@ struct TransmitterSettingsView: View {
     var body: some View {
         VStack {
             List {
-                toggleRow(
-                    label: Text("Enable transmitter vibration", comment: "label vibration mode"),
-                    hint: Text(
-                        "Disable this value if you wish to not receive any alerts from your transmitter",
-                        comment: "hint vibration mode"
-                    ),
-                    value: $viewModel.vibrationMode
-                )
-
-                valueRow(
-                    labelValue: Text("Glucose low", comment: "label glucose low"),
-                    hint: Text(
-                        "Configure when to receive an alert for low glucose",
-                        comment: "hint glucose low"
-                    ),
-                    statePicker: $pickerGlucoseLow,
-                    valueValue: $viewModel.glucoseLowInMgDl,
-                    allowedOptions: viewModel.glucoseLowAllowedOptions
-                )
-
-                toggleValueRow(
-                    labelToggle: Text("Enable high glucose alerts", comment: "label toggle glucose high alert"),
-                    labelValue: Text("Glucose high", comment: "label glucose high"),
-                    hint: Text(
-                        "Enable this value if you wish to receive alerts from your transmitter if you exceed a high glucose",
-                        comment: "hint glucose high"
-                    ),
-                    statePicker: $pickerGlucoseHigh,
-                    valueToggle: $viewModel.enableGlucoseHighAlerts,
-                    valueValue: $viewModel.glucoseHighInMgDl,
-                    allowedOptions: viewModel.glucoseHighAllowedOptions
-                )
-
-                toggleValueRateRow(
-                    labelToggle: Text("Rising alarming enabled", comment: "label rising alarming enabled"),
-                    labelValue: Text("Rate change", comment: "label alarming rate change"),
-                    hint: Text(
-                        "The transmitter can alarm you if you are rising too fast",
-                        comment: "hint rising alarming"
-                    ),
-                    statePicker: $pickerRateRising,
-                    valueToggle: $viewModel.rateRisingEnabled,
-                    valueValue: $viewModel.rateRisingThreshold,
-                    allowedOptions: viewModel.rateAllowedOptions
-                )
-
-                toggleValueRateRow(
-                    labelToggle: Text("Falling alarming enabled", comment: "label falling alarming enabled"),
-                    labelValue: Text("Rate change", comment: "label alarming rate change"),
-                    hint: Text(
-                        "The transmitter can alarm you if you are falling too fast",
-                        comment: "hint falling alarming"
-                    ),
-                    statePicker: $pickerRateFalling,
-                    valueToggle: $viewModel.rateFallingEnabled,
-                    valueValue: $viewModel.rateFallingThreshold,
-                    allowedOptions: viewModel.rateAllowedOptions
-                )
-
-                togglePredictionRow(
-                    labelToggle: Text(
-                        "Prediction high alarming enabled",
-                        comment: "label prediction high alarming enabled"
-                    ),
-                    labelTime: Text("Prediction period", comment: "label prediction period"),
-                    labelThreshold: Text("Prediction target", comment: "label prediction target"),
-                    hint: Text(
-                        "The transmitter can alarm you if it predictions you are rising above the threshold",
-                        comment: "hint rising prediction"
-                    ),
-                    stateTimePicker: $pickerPredictionHighTime,
-                    stateThresholdPicker: $pickerPredictionHighThreshold,
-                    valueToggle: $viewModel.predictionHighEnabled,
-                    valueTime: $viewModel.predictionHighTime,
-                    valueThreshold: $viewModel.predictionHighThreshold,
-                    allowedTimeOptions: viewModel.timeAllowedOptions,
-                    allowedThresholdOptions: viewModel.glucoseHighAllowedOptions
-                )
-
-                togglePredictionRow(
-                    labelToggle: Text(
-                        "Prediction Low alarming enabled",
-                        comment: "label prediction high alarming enabled"
-                    ),
-                    labelTime: Text("Prediction period", comment: "label prediction period"),
-                    labelThreshold: Text("Prediction target", comment: "label prediction target"),
-                    hint: Text(
-                        "The transmitter can alarm you if it predictions you are falling below the threshold",
-                        comment: "hint falling prediction"
-                    ),
-                    stateTimePicker: $pickerPredictionLowTime,
-                    stateThresholdPicker: $pickerPredictionLowThreshold,
-                    valueToggle: $viewModel.predictionLowEnabled,
-                    valueTime: $viewModel.predictionLowTime,
-                    valueThreshold: $viewModel.predictionLowThreshold,
-                    allowedTimeOptions: viewModel.timeAllowedOptions,
-                    allowedThresholdOptions: viewModel.glucoseLowAllowedOptions
-                )
-
-                Section {
-                    HStack {
-                        Text("Low Snooze", comment: "label low snooze")
-                            .foregroundStyle(pickerRepeatLow ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                        Spacer()
-                        Text(timeFormatter(viewModel.repeatLow))
-                            .foregroundStyle(pickerRepeatLow ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    }
-                    .onTapGesture {
-                        pickerRepeatLow.toggle()
-                    }
-
-                    if pickerRepeatLow {
-                        Picker(selection: $viewModel.repeatLow) {
-                            ForEach(viewModel.repeatLowAllowedOptions, id: \.self) { item in
-                                Text(timeFormatter(item))
-                            }
-                        } label: { EmptyView() }
-                            .pickerStyle(.wheel)
-                    }
-
-                    HStack {
-                        Text("High Snooze", comment: "label high snooze")
-                            .foregroundStyle(pickerRepeatHigh ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                        Spacer()
-                        Text(timeFormatter(viewModel.repeatHigh))
-                            .foregroundStyle(pickerRepeatHigh ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    }
-                    .onTapGesture {
-                        pickerRepeatHigh.toggle()
-                    }
-
-                    if pickerRepeatHigh {
-                        Picker(selection: $viewModel.repeatHigh) {
-                            ForEach(viewModel.repeatHighAllowedOptions, id: \.self) { item in
-                                Text(timeFormatter(item))
-                            }
-                        } label: { EmptyView() }
-                            .pickerStyle(.wheel)
-                    }
-                } footer: {
-                    Text(
-                        "Configure how much time should be configured between each low or high glucose alert",
-                        comment: "label lowhigh snooze"
+                Group {
+                    toggleRow(
+                        label: Text("Enable transmitter vibration", comment: "label vibration mode"),
+                        hint: Text(
+                            "Disable this value if you wish to not receive any alerts from your transmitter",
+                            comment: "hint vibration mode"
+                        ),
+                        value: $viewModel.vibrationMode
                     )
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                }
 
-                Section {
-                    HStack {
-                        Text("BLE disconnect alert", comment: "label ble disconnect")
-                            .foregroundStyle(pickerBleDisconnect ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                        Spacer()
-                        Text(timeFormatter(viewModel.bleDisconnect))
-                            .foregroundStyle(pickerBleDisconnect ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    }
-                    .onTapGesture {
-                        pickerBleDisconnect.toggle()
-                    }
-
-                    if pickerBleDisconnect {
-                        Picker(selection: $viewModel.bleDisconnect) {
-                            ForEach(viewModel.bleDisconnectAllowedOptions, id: \.self) { item in
-                                Text(timeFormatter(item))
-                            }
-                        } label: { EmptyView() }
-                            .pickerStyle(.wheel)
-                    }
-                } footer: {
-                    Text(
-                        "Configure how long the transmitter is allowed to be disconnected from your phone",
-                        comment: "label ble disconnect footer"
+                    valueRow(
+                        labelValue: Text("Glucose low", comment: "label glucose low"),
+                        hint: Text(
+                            "Configure when to receive an alert for low glucose",
+                            comment: "hint glucose low"
+                        ),
+                        statePicker: $pickerGlucoseLow,
+                        valueValue: $viewModel.glucoseLowInMgDl,
+                        allowedOptions: viewModel.glucoseLowAllowedOptions
                     )
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+
+                    toggleValueRow(
+                        labelToggle: Text("Enable high glucose alerts", comment: "label toggle glucose high alert"),
+                        labelValue: Text("Glucose high", comment: "label glucose high"),
+                        hint: Text(
+                            "Enable this value if you wish to receive alerts from your transmitter if you exceed a high glucose",
+                            comment: "hint glucose high"
+                        ),
+                        statePicker: $pickerGlucoseHigh,
+                        valueToggle: $viewModel.enableGlucoseHighAlerts,
+                        valueValue: $viewModel.glucoseHighInMgDl,
+                        allowedOptions: viewModel.glucoseHighAllowedOptions
+                    )
+
+                    toggleValueRateRow(
+                        labelToggle: Text("Rising alarming enabled", comment: "label rising alarming enabled"),
+                        labelValue: Text("Rate change", comment: "label alarming rate change"),
+                        hint: Text(
+                            "The transmitter can alarm you if you are rising too fast",
+                            comment: "hint rising alarming"
+                        ),
+                        statePicker: $pickerRateRising,
+                        valueToggle: $viewModel.rateRisingEnabled,
+                        valueValue: $viewModel.rateRisingThreshold,
+                        allowedOptions: viewModel.rateAllowedOptions
+                    )
+
+                    toggleValueRateRow(
+                        labelToggle: Text("Falling alarming enabled", comment: "label falling alarming enabled"),
+                        labelValue: Text("Rate change", comment: "label alarming rate change"),
+                        hint: Text(
+                            "The transmitter can alarm you if you are falling too fast",
+                            comment: "hint falling alarming"
+                        ),
+                        statePicker: $pickerRateFalling,
+                        valueToggle: $viewModel.rateFallingEnabled,
+                        valueValue: $viewModel.rateFallingThreshold,
+                        allowedOptions: viewModel.rateAllowedOptions
+                    )
+
+                    togglePredictionRow(
+                        labelToggle: Text(
+                            "Prediction high alarming enabled",
+                            comment: "label prediction high alarming enabled"
+                        ),
+                        labelTime: Text("Prediction period", comment: "label prediction period"),
+                        labelThreshold: Text("Prediction target", comment: "label prediction target"),
+                        hint: Text(
+                            "The transmitter can alarm you if it predictions you are rising above the threshold",
+                            comment: "hint rising prediction"
+                        ),
+                        stateTimePicker: $pickerPredictionHighTime,
+                        stateThresholdPicker: $pickerPredictionHighThreshold,
+                        valueToggle: $viewModel.predictionHighEnabled,
+                        valueTime: $viewModel.predictionHighTime,
+                        valueThreshold: $viewModel.predictionHighThreshold,
+                        allowedTimeOptions: viewModel.timeAllowedOptions,
+                        allowedThresholdOptions: viewModel.glucoseHighAllowedOptions
+                    )
+
+                    togglePredictionRow(
+                        labelToggle: Text(
+                            "Prediction Low alarming enabled",
+                            comment: "label prediction high alarming enabled"
+                        ),
+                        labelTime: Text("Prediction period", comment: "label prediction period"),
+                        labelThreshold: Text("Prediction target", comment: "label prediction target"),
+                        hint: Text(
+                            "The transmitter can alarm you if it predictions you are falling below the threshold",
+                            comment: "hint falling prediction"
+                        ),
+                        stateTimePicker: $pickerPredictionLowTime,
+                        stateThresholdPicker: $pickerPredictionLowThreshold,
+                        valueToggle: $viewModel.predictionLowEnabled,
+                        valueTime: $viewModel.predictionLowTime,
+                        valueThreshold: $viewModel.predictionLowThreshold,
+                        allowedTimeOptions: viewModel.timeAllowedOptions,
+                        allowedThresholdOptions: viewModel.glucoseLowAllowedOptions
+                    )
+
+                    Section {
+                        HStack {
+                            Text("Low Snooze", comment: "label low snooze")
+                                .foregroundStyle(pickerRepeatLow ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                            Spacer()
+                            Text(timeFormatter(viewModel.repeatLow))
+                                .foregroundStyle(pickerRepeatLow ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                        }
+                        .onTapGesture {
+                            pickerRepeatLow.toggle()
+                        }
+
+                        if pickerRepeatLow {
+                            Picker(selection: $viewModel.repeatLow) {
+                                ForEach(viewModel.repeatLowAllowedOptions, id: \.self) { item in
+                                    Text(timeFormatter(item))
+                                }
+                            } label: { EmptyView() }
+                                .pickerStyle(.wheel)
+                        }
+
+                        HStack {
+                            Text("High Snooze", comment: "label high snooze")
+                                .foregroundStyle(pickerRepeatHigh ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                            Spacer()
+                            Text(timeFormatter(viewModel.repeatHigh))
+                                .foregroundStyle(pickerRepeatHigh ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                        }
+                        .onTapGesture {
+                            pickerRepeatHigh.toggle()
+                        }
+
+                        if pickerRepeatHigh {
+                            Picker(selection: $viewModel.repeatHigh) {
+                                ForEach(viewModel.repeatHighAllowedOptions, id: \.self) { item in
+                                    Text(timeFormatter(item))
+                                }
+                            } label: { EmptyView() }
+                                .pickerStyle(.wheel)
+                        }
+                    } footer: {
+                        Text(
+                            "Configure how much time should be configured between each low or high glucose alert",
+                            comment: "label lowhigh snooze"
+                        )
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    }
+
+                    Section {
+                        HStack {
+                            Text("BLE disconnect alert", comment: "label ble disconnect")
+                                .foregroundStyle(pickerBleDisconnect ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                            Spacer()
+                            Text(timeFormatter(viewModel.bleDisconnect))
+                                .foregroundStyle(pickerBleDisconnect ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                        }
+                        .onTapGesture {
+                            pickerBleDisconnect.toggle()
+                        }
+
+                        if pickerBleDisconnect {
+                            Picker(selection: $viewModel.bleDisconnect) {
+                                ForEach(viewModel.bleDisconnectAllowedOptions, id: \.self) { item in
+                                    Text(timeFormatter(item))
+                                }
+                            } label: { EmptyView() }
+                                .pickerStyle(.wheel)
+                        }
+                    } footer: {
+                        Text(
+                            "Configure how long the transmitter is allowed to be disconnected from your phone",
+                            comment: "label ble disconnect footer"
+                        )
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    }
                 }
+                .elaraRows()
             }
+            .elaraListBackground()
 
             Spacer()
 

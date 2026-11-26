@@ -9,30 +9,34 @@ struct NowInviteSheet: View {
         NavigationView {
             VStack {
                 List {
-                    Section {
-                        HStack {
-                            Text("Full Name", comment: "invite form fullName")
-                                .foregroundStyle(.primary)
+                    Group {
+                        Section {
+                            HStack {
+                                Text("Full Name", comment: "invite form fullName")
+                                    .foregroundStyle(.primary)
 
-                            TextField(String(""), text: $viewModel.fullName)
-                                .textContentType(.name)
-                                .multilineTextAlignment(.trailing)
-                                .autocorrectionDisabled()
-                        }
+                                TextField(String(""), text: $viewModel.fullName)
+                                    .textContentType(.name)
+                                    .multilineTextAlignment(.trailing)
+                                    .autocorrectionDisabled()
+                            }
 
-                        HStack {
-                            Text("Email Address", comment: "invite form email")
-                                .foregroundStyle(.primary)
+                            HStack {
+                                Text("Email Address", comment: "invite form email")
+                                    .foregroundStyle(.primary)
 
-                            TextField(String(""), text: $viewModel.email)
-                                .textContentType(.emailAddress)
-                                .keyboardType(.emailAddress)
-                                .autocapitalization(.none)
-                                .multilineTextAlignment(.trailing)
-                                .autocorrectionDisabled()
+                                TextField(String(""), text: $viewModel.email)
+                                    .textContentType(.emailAddress)
+                                    .keyboardType(.emailAddress)
+                                    .autocapitalization(.none)
+                                    .multilineTextAlignment(.trailing)
+                                    .autocorrectionDisabled()
+                            }
                         }
                     }
+                    .elaraRows()
                 }
+                .elaraListBackground()
 
                 Spacer()
                 Button(action: viewModel.save) {

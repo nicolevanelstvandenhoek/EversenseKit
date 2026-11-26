@@ -10,49 +10,53 @@ struct EversenseAuth: View {
     var body: some View {
         VStack {
             List {
-                Section {
-                    TextField(String(localized: "Email Address", comment: "Label for email address"), text: $viewModel.username)
-                        .textContentType(.emailAddress)
-                    SecureField(String(localized: "Password", comment: "Label for password"), text: $viewModel.password)
-                        .textContentType(.password)
+                Group {
+                    Section {
+                        TextField(String(localized: "Email Address", comment: "Label for email address"), text: $viewModel.username)
+                            .textContentType(.emailAddress)
+                        SecureField(String(localized: "Password", comment: "Label for password"), text: $viewModel.password)
+                            .textContentType(.password)
 
-                    HStack {
-                        Text("Select Your Zone", comment: "api zone lable")
-                            .foregroundStyle(editApiZone ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                        Spacer()
-                        Text(viewModel.apiZone.label)
-                            .foregroundStyle(editApiZone ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                        HStack {
+                            Text("Select Your Zone", comment: "api zone lable")
+                                .foregroundStyle(editApiZone ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                            Spacer()
+                            Text(viewModel.apiZone.label)
+                                .foregroundStyle(editApiZone ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                        }
+                        .onTapGesture {
+                            withAnimation {
+                                self.editApiZone.toggle()
+                            }
+                        }
+
+                        if editApiZone {
+                            Picker(selection: $viewModel.apiZone) {
+                                ForEach(EversenseApiZone.all, id: \.self) { item in
+                                    Text(item.label)
+                                }
+                            } label: { EmptyView() }
+                                .pickerStyle(.wheel)
+                        }
+                    } footer: {
+                        Text(
+                            "If your Eversense 365 is already active, please make sure to use the same account",
+                            comment: "login footer same account"
+                        )
                     }
-                    .onTapGesture {
-                        withAnimation {
-                            self.editApiZone.toggle()
+
+                    Section {
+                        Button(action: viewModel.openRegistrationUrl) {
+                            Text("Create Account", comment: "label to create account")
+                        }
+                        Button(action: viewModel.openForgotPasswordUrl) {
+                            Text("Forgot Password", comment: "Label for forgot password")
                         }
                     }
-
-                    if editApiZone {
-                        Picker(selection: $viewModel.apiZone) {
-                            ForEach(EversenseApiZone.all, id: \.self) { item in
-                                Text(item.label)
-                            }
-                        } label: { EmptyView() }
-                            .pickerStyle(.wheel)
-                    }
-                } footer: {
-                    Text(
-                        "If your Eversense 365 is already active, please make sure to use the same account",
-                        comment: "login footer same account"
-                    )
                 }
-
-                Section {
-                    Button(action: viewModel.openRegistrationUrl) {
-                        Text("Create Account", comment: "label to create account")
-                    }
-                    Button(action: viewModel.openForgotPasswordUrl) {
-                        Text("Forgot Password", comment: "Label for forgot password")
-                    }
-                }
+                .elaraRows()
             }
+            .elaraListBackground()
 
             Spacer()
 

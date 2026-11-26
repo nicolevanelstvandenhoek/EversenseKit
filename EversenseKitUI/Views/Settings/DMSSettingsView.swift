@@ -30,145 +30,149 @@ struct DMSSettingsView: View {
     var body: some View {
         VStack {
             List {
-                Section {
-                    Toggle(isOn: $viewModel.enabled) {
-                        Text("Upload to Eversense DMS", comment: "toggle enable DMS")
-                    }
-
-                    if viewModel.enabled {
-                        HStack {
-                            Text("Email Address", comment: "Label for email address")
-                            TextField(String(""), text: $viewModel.username)
-                                .textContentType(.emailAddress)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.trailing)
+                Group {
+                    Section {
+                        Toggle(isOn: $viewModel.enabled) {
+                            Text("Upload to Eversense DMS", comment: "toggle enable DMS")
                         }
-
-                        HStack {
-                            Text("Password", comment: "Label for password")
-                            SecureField(String(""), text: $viewModel.password)
-                                .textContentType(.password)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.trailing)
-                        }
-
-                        HStack {
-                            Text("Select Your Zone", comment: "api zone lable")
-                                .foregroundStyle(editApiZone ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                            Spacer()
-                            Text(viewModel.apiZone.label)
-                                .foregroundStyle(editApiZone ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                        }
-                        .onTapGesture {
-                            withAnimation {
-                                self.editApiZone.toggle()
-                            }
-                        }
-
-                        if editApiZone {
-                            Picker(selection: $viewModel.apiZone) {
-                                ForEach(EversenseApiZone.all, id: \.self) { item in
-                                    Text(item.label)
-                                }
-                            } label: { EmptyView() }
-                                .pickerStyle(.wheel)
-                        }
-
-                        HStack {
-                            Text("Upload Delay", comment: "DMS batching label")
-                                .foregroundStyle(edittingBatchSize ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                            Spacer()
-                            Text(formatBatchSize(viewModel.batchSize))
-                                .foregroundStyle(edittingBatchSize ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                        }
-                        .onTapGesture {
-                            withAnimation {
-                                edittingBatchSize.toggle()
-                            }
-                        }
-
-                        if edittingBatchSize {
-                            Picker(selection: $viewModel.batchSize) {
-                                ForEach(viewModel.batchSizeOptions, id: \.self) { item in
-                                    Text(formatBatchSize(item))
-                                }
-                            } label: { EmptyView() }
-                                .pickerStyle(.wheel)
-                        }
-                    }
-
-                    VStack {
-                        Button { viewModel.save() } label: {
-                            Text("Save", comment: "label save")
-                                .font(.title3)
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                        .disabled(!viewModel.isDirty)
 
                         if viewModel.enabled {
-                            Button { viewModel.testCredentials() } label: {
-                                Text("Test connection", comment: "label save")
-                                    .font(.title3)
-                                    .frame(maxWidth: .infinity)
-
-                                if viewModel.isLoading {
-                                    ActivityIndicator(isAnimating: .constant(true), style: .medium)
-                                }
-                            }
-                            .buttonStyle(.bordered)
-                            .disabled(viewModel.isLoading || viewModel.isDirty)
-
-                            if !viewModel.error.isEmpty {
-                                Text(viewModel.error)
-                                    .foregroundStyle(.pink)
-                            }
-                        }
-                    }
-                } footer: {
-                    Text(
-                        "Increasing the Upload Delay will lower the Internet usage, but gives the Eversense DMS a small delay",
-                        comment: "batch size hint"
-                    )
-                }
-
-                if viewModel.enabled {
-                    Section {
-                        if viewModel.isLoading {
-                            ActivityIndicator(isAnimating: .constant(true), style: .medium)
-                        } else {
-                            ForEach(viewModel.eversenseNowUsers) { user in
-                                HStack {
-                                    Text(
-                                        user
-                                            .ReferenceName +
-                                            (user.isPending ? String(localized: " (Pending)", comment: "pending") : "")
-                                    )
-
-                                    if !user.isPending {
-                                        Spacer()
-                                        Button(action: { viewModel.confirmRemoveFollower(follower: user) }) {
-                                            Image(systemName: "trash")
-                                                .foregroundStyle(.pink)
-                                        }
-                                    }
-                                }
+                            HStack {
+                                Text("Email Address", comment: "Label for email address")
+                                TextField(String(""), text: $viewModel.username)
+                                    .textContentType(.emailAddress)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.trailing)
                             }
 
                             HStack {
-                                Label("Invite follower", systemImage: "plus")
-                                    .foregroundStyle(.tint)
+                                Text("Password", comment: "Label for password")
+                                SecureField(String(""), text: $viewModel.password)
+                                    .textContentType(.password)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.trailing)
+                            }
+
+                            HStack {
+                                Text("Select Your Zone", comment: "api zone lable")
+                                    .foregroundStyle(editApiZone ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                                Spacer()
+                                Text(viewModel.apiZone.label)
+                                    .foregroundStyle(editApiZone ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                             }
                             .onTapGesture {
-                                viewModel.inviteNowSheet.toggle()
+                                withAnimation {
+                                    self.editApiZone.toggle()
+                                }
+                            }
+
+                            if editApiZone {
+                                Picker(selection: $viewModel.apiZone) {
+                                    ForEach(EversenseApiZone.all, id: \.self) { item in
+                                        Text(item.label)
+                                    }
+                                } label: { EmptyView() }
+                                    .pickerStyle(.wheel)
+                            }
+
+                            HStack {
+                                Text("Upload Delay", comment: "DMS batching label")
+                                    .foregroundStyle(edittingBatchSize ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                                Spacer()
+                                Text(formatBatchSize(viewModel.batchSize))
+                                    .foregroundStyle(edittingBatchSize ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                            }
+                            .onTapGesture {
+                                withAnimation {
+                                    edittingBatchSize.toggle()
+                                }
+                            }
+
+                            if edittingBatchSize {
+                                Picker(selection: $viewModel.batchSize) {
+                                    ForEach(viewModel.batchSizeOptions, id: \.self) { item in
+                                        Text(formatBatchSize(item))
+                                    }
+                                } label: { EmptyView() }
+                                    .pickerStyle(.wheel)
                             }
                         }
 
-                    } header: {
-                        Text("Eversense NOW", comment: "Eversense NOW section")
+                        VStack {
+                            Button { viewModel.save() } label: {
+                                Text("Save", comment: "label save")
+                                    .font(.title3)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                            .disabled(!viewModel.isDirty)
+
+                            if viewModel.enabled {
+                                Button { viewModel.testCredentials() } label: {
+                                    Text("Test connection", comment: "label save")
+                                        .font(.title3)
+                                        .frame(maxWidth: .infinity)
+
+                                    if viewModel.isLoading {
+                                        ActivityIndicator(isAnimating: .constant(true), style: .medium)
+                                    }
+                                }
+                                .buttonStyle(.bordered)
+                                .disabled(viewModel.isLoading || viewModel.isDirty)
+
+                                if !viewModel.error.isEmpty {
+                                    Text(viewModel.error)
+                                        .foregroundStyle(.pink)
+                                }
+                            }
+                        }
+                    } footer: {
+                        Text(
+                            "Increasing the Upload Delay will lower the Internet usage, but gives the Eversense DMS a small delay",
+                            comment: "batch size hint"
+                        )
+                    }
+
+                    if viewModel.enabled {
+                        Section {
+                            if viewModel.isLoading {
+                                ActivityIndicator(isAnimating: .constant(true), style: .medium)
+                            } else {
+                                ForEach(viewModel.eversenseNowUsers) { user in
+                                    HStack {
+                                        Text(
+                                            user
+                                                .ReferenceName +
+                                                (user.isPending ? String(localized: " (Pending)", comment: "pending") : "")
+                                        )
+
+                                        if !user.isPending {
+                                            Spacer()
+                                            Button(action: { viewModel.confirmRemoveFollower(follower: user) }) {
+                                                Image(systemName: "trash")
+                                                    .foregroundStyle(.pink)
+                                            }
+                                        }
+                                    }
+                                }
+
+                                HStack {
+                                    Label("Invite follower", systemImage: "plus")
+                                        .foregroundStyle(.tint)
+                                }
+                                .onTapGesture {
+                                    viewModel.inviteNowSheet.toggle()
+                                }
+                            }
+
+                        } header: {
+                            Text("Eversense NOW", comment: "Eversense NOW section")
+                        }
                     }
                 }
+                .elaraRows()
             }
+            .elaraListBackground()
         }
         .actionSheet(isPresented: $viewModel.removeConfirmationSheet) {
             confirmationSheet

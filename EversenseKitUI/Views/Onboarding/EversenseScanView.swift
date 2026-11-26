@@ -10,22 +10,26 @@ struct EversenseScanView: View {
     var body: some View {
         VStack {
             List {
-                Section {
-                    Text(
-                        "Make sure your Eversense is in pairing mode. Please read the manual to learn how to do this.",
-                        comment: "Scanning hint"
-                    )
+                Group {
+                    Section {
+                        Text(
+                            "Make sure your Eversense is in pairing mode. Please read the manual to learn how to do this.",
+                            comment: "Scanning hint"
+                        )
 
-                    if !viewModel.error.isEmpty {
-                        Text(viewModel.error)
-                            .foregroundStyle(.pink)
+                        if !viewModel.error.isEmpty {
+                            Text(viewModel.error)
+                                .foregroundStyle(.pink)
+                        }
+                    }
+
+                    Section {
+                        content
                     }
                 }
-
-                Section {
-                    content
-                }
+                .elaraRows()
             }
+            .elaraListBackground()
         }
         .listStyle(InsetGroupedListStyle())
         .edgesIgnoringSafeArea(.bottom)

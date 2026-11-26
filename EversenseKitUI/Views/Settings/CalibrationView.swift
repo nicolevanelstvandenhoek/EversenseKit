@@ -16,38 +16,42 @@ struct CalibrationView: View {
     var body: some View {
         VStack {
             List {
-                Section {
-                    DatePicker(
-                        String(localized: "Time", comment: "label time"),
-                        selection: $viewModel.time,
-                        displayedComponents: .hourAndMinute
-                    )
+                Group {
+                    Section {
+                        DatePicker(
+                            String(localized: "Time", comment: "label time"),
+                            selection: $viewModel.time,
+                            displayedComponents: .hourAndMinute
+                        )
 
-                    Button(action: { withAnimation { isEdittingGlucose.toggle() } }) {
-                        HStack(alignment: .bottom) {
-                            Text("Glucose level", comment: "label glucose")
-                                .foregroundColor(isEdittingGlucose ? .blue : .primary)
-                            Spacer()
-                            Text(formatGlucose(viewModel.glucose))
-                                .foregroundColor(isEdittingGlucose ? .blue : .secondary)
+                        Button(action: { withAnimation { isEdittingGlucose.toggle() } }) {
+                            HStack(alignment: .bottom) {
+                                Text("Glucose level", comment: "label glucose")
+                                    .foregroundColor(isEdittingGlucose ? .blue : .primary)
+                                Spacer()
+                                Text(formatGlucose(viewModel.glucose))
+                                    .foregroundColor(isEdittingGlucose ? .blue : .secondary)
+                            }
+                        }
+                        .buttonStyle(.plain)
+
+                        if isEdittingGlucose {
+                            Picker(selection: $viewModel.glucose) {
+                                ForEach(
+                                    isMgDl ? viewModel.allowedGlucoseValuesMgDl : viewModel.allowedGlucoseValuesMmolL,
+                                    id: \.self
+                                ) { item in
+                                    Text(formatGlucose(item))
+                                }
+                            } label: { EmptyView() }
+                                .pickerStyle(.wheel)
+                                .padding(.horizontal)
                         }
                     }
-                    .buttonStyle(.plain)
-
-                    if isEdittingGlucose {
-                        Picker(selection: $viewModel.glucose) {
-                            ForEach(
-                                isMgDl ? viewModel.allowedGlucoseValuesMgDl : viewModel.allowedGlucoseValuesMmolL,
-                                id: \.self
-                            ) { item in
-                                Text(formatGlucose(item))
-                            }
-                        } label: { EmptyView() }
-                            .pickerStyle(.wheel)
-                            .padding(.horizontal)
-                    }
                 }
+                .elaraRows()
             }
+            .elaraListBackground()
             .listStyle(InsetGroupedListStyle())
 
             Spacer()

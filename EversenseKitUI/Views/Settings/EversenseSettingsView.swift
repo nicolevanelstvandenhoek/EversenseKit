@@ -29,167 +29,119 @@ struct EversenseSettingsView: View {
 
     var body: some View {
         List {
-            Section {
-                VStack {
-                    HStack {
-                        Spacer()
-                        Image(uiImage: UIImage(
-                            named: viewModel.is365 ? "transmitter365" : "transmitter",
-                            in: Bundle(for: EversenseUIController.self),
-                            compatibleWith: nil
-                        )!)
-                            .resizable()
-                            .scaledToFit()
-                            .padding(.horizontal)
-                            .frame(height: 150)
-                        Spacer()
-                    }
-
-                    HStack(alignment: .bottom) {
-                        Text("Next calibration in", comment: "Calibration hint")
-                            .foregroundColor(.secondary)
-                        Spacer()
-                        calibarationTimer
-                    }
-
-                    ProgressView(value: viewModel.nextCalibrationProcess)
-                        .scaleEffect(x: 1, y: 4, anchor: .center)
-                        .padding(.top, 2)
-                        .tint(viewModel.nextCalibrationProcessColor)
-                }
-
-                HStack(alignment: .top) {
-                    transmitterState
-                    Spacer()
-                    transmitterBattery
-                }
-                .padding(.bottom, 5)
-
-                ForEach(viewModel.activeAlarm) { item in
-                    TransmitterAlarm(activeAlarm: item)
-                }
-            }
-
-            Section {
-                SectionItem(
-                    title: Text("Glucose", comment: "last reading"),
-                    value: displayGlucosePreference.format(viewModel.lastMeasurement)
-                )
-                SectionItem(
-                    title: Text("Time", comment: "last reading"),
-                    value: viewModel.lastMeasurementDatetime
-                )
-            } header: {
-                Text("Recent glucose", comment: "last reading")
-            }
-
-            Section {
-                HStack {
-                    Text("Last calibration time", comment: "last calibration")
-                    Spacer()
-                    VStack(alignment: .trailing) {
-                        Text(viewModel.lastCalibrationDate)
-                            .foregroundColor(.secondary)
-
-                        Text(viewModel.lastCalibrationTime)
-                            .foregroundColor(.secondary)
-                    }
-                }
-                HStack {
-                    Text("Next calibration time", comment: "last calibration")
-                    Spacer()
-                    VStack(alignment: .trailing) {
-                        Text(viewModel.nextCalibrationDate)
-                            .foregroundColor(.secondary)
-
-                        Text(viewModel.nextCalibrationTime)
-                            .foregroundColor(.secondary)
-                    }
-                }
-                if viewModel.allowCalibrations {
-                    Button(action: { viewModel.toCalibration() }) {
+            Group {
+                Section {
+                    VStack {
                         HStack {
-                            Text("Calibrate transmitter", comment: "calibration")
                             Spacer()
-                            if viewModel.calibrationReadiness != .Ready {
-                                Text(viewModel.calibrationReadiness.description)
-                            } else {
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: UIFont.systemFontSize, weight: .medium))
-                                    .opacity(0.35)
+                            Image(uiImage: UIImage(
+                                named: viewModel.is365 ? "transmitter365" : "transmitter",
+                                in: Bundle(for: EversenseUIController.self),
+                                compatibleWith: nil
+                            )!)
+                                .resizable()
+                                .scaledToFit()
+                                .padding(.horizontal)
+                                .frame(height: 150)
+                            Spacer()
+                        }
+
+                        HStack(alignment: .bottom) {
+                            Text("Next calibration in", comment: "Calibration hint")
+                                .foregroundColor(.secondary)
+                            Spacer()
+                            calibarationTimer
+                        }
+
+                        ProgressView(value: viewModel.nextCalibrationProcess)
+                            .scaleEffect(x: 1, y: 4, anchor: .center)
+                            .padding(.top, 2)
+                            .tint(viewModel.nextCalibrationProcessColor)
+                    }
+
+                    HStack(alignment: .top) {
+                        transmitterState
+                        Spacer()
+                        transmitterBattery
+                    }
+                    .padding(.bottom, 5)
+
+                    ForEach(viewModel.activeAlarm) { item in
+                        TransmitterAlarm(activeAlarm: item)
+                    }
+                }
+
+                Section {
+                    SectionItem(
+                        title: Text("Glucose", comment: "last reading"),
+                        value: displayGlucosePreference.format(viewModel.lastMeasurement)
+                    )
+                    SectionItem(
+                        title: Text("Time", comment: "last reading"),
+                        value: viewModel.lastMeasurementDatetime
+                    )
+                } header: {
+                    Text("Recent glucose", comment: "last reading")
+                }
+
+                Section {
+                    HStack {
+                        Text("Last calibration time", comment: "last calibration")
+                        Spacer()
+                        VStack(alignment: .trailing) {
+                            Text(viewModel.lastCalibrationDate)
+                                .foregroundColor(.secondary)
+
+                            Text(viewModel.lastCalibrationTime)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    HStack {
+                        Text("Next calibration time", comment: "last calibration")
+                        Spacer()
+                        VStack(alignment: .trailing) {
+                            Text(viewModel.nextCalibrationDate)
+                                .foregroundColor(.secondary)
+
+                            Text(viewModel.nextCalibrationTime)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    if viewModel.allowCalibrations {
+                        Button(action: { viewModel.toCalibration() }) {
+                            HStack {
+                                Text("Calibrate transmitter", comment: "calibration")
+                                Spacer()
+                                if viewModel.calibrationReadiness != .Ready {
+                                    Text(viewModel.calibrationReadiness.description)
+                                } else {
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: UIFont.systemFontSize, weight: .medium))
+                                        .opacity(0.35)
+                                }
                             }
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                        .disabled(viewModel.calibrationReadiness != .Ready)
+                    }
+                    Button(action: { viewModel.toCalibrationHistory() }) {
+                        HStack {
+                            Text("Calibration history", comment: "calibration")
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: UIFont.systemFontSize, weight: .medium))
+                                .opacity(0.35)
                         }
                     }
                     .buttonStyle(PlainButtonStyle())
-                    .disabled(viewModel.calibrationReadiness != .Ready)
+                } header: {
+                    Text("Calibrations", comment: "calibration section")
                 }
-                Button(action: { viewModel.toCalibrationHistory() }) {
-                    HStack {
-                        Text("Calibration history", comment: "calibration")
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: UIFont.systemFontSize, weight: .medium))
-                            .opacity(0.35)
-                    }
-                }
-                .buttonStyle(PlainButtonStyle())
-            } header: {
-                Text("Calibrations", comment: "calibration section")
-            }
 
-            Section {
-                Button(action: viewModel.toTransmitterInfo) {
-                    HStack {
-                        Text("Transmitter information", comment: "go to transmitter info")
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: UIFont.systemFontSize, weight: .medium))
-                            .opacity(0.35)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PlainButtonStyle())
-
-                Button(action: viewModel.toTransmitterSettings) {
-                    HStack {
-                        Text("Transmitter settings", comment: "go to transmitter settings")
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: UIFont.systemFontSize, weight: .medium))
-                            .opacity(0.35)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PlainButtonStyle())
-
-                Button(action: viewModel.toDMSSettings) {
-                    HStack {
-                        Text("DMS Settings", comment: "go to eversense dms settings")
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: UIFont.systemFontSize, weight: .medium))
-                            .opacity(0.35)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PlainButtonStyle())
-
-                Button(action: { viewModel.toAlertHistory() }) {
-                    HStack {
-                        Text("Alert history", comment: "alerts")
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: UIFont.systemFontSize, weight: .medium))
-                            .opacity(0.35)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PlainButtonStyle())
-
-                if #available(iOS 16.0, *) {
-                    Button(action: viewModel.toPlacementGuide) {
+                Section {
+                    Button(action: viewModel.toTransmitterInfo) {
                         HStack {
-                            Text("Placement Guide", comment: "Title for placement guide")
+                            Text("Transmitter information", comment: "go to transmitter info")
                             Spacer()
                             Image(systemName: "chevron.right")
                                 .font(.system(size: UIFont.systemFontSize, weight: .medium))
@@ -198,46 +150,98 @@ struct EversenseSettingsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PlainButtonStyle())
+
+                    Button(action: viewModel.toTransmitterSettings) {
+                        HStack {
+                            Text("Transmitter settings", comment: "go to transmitter settings")
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: UIFont.systemFontSize, weight: .medium))
+                                .opacity(0.35)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PlainButtonStyle())
+
+                    Button(action: viewModel.toDMSSettings) {
+                        HStack {
+                            Text("DMS Settings", comment: "go to eversense dms settings")
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: UIFont.systemFontSize, weight: .medium))
+                                .opacity(0.35)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PlainButtonStyle())
+
+                    Button(action: { viewModel.toAlertHistory() }) {
+                        HStack {
+                            Text("Alert history", comment: "alerts")
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: UIFont.systemFontSize, weight: .medium))
+                                .opacity(0.35)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PlainButtonStyle())
+
+                    if #available(iOS 16.0, *) {
+                        Button(action: viewModel.toPlacementGuide) {
+                            HStack {
+                                Text("Placement Guide", comment: "Title for placement guide")
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: UIFont.systemFontSize, weight: .medium))
+                                    .opacity(0.35)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                    }
+                } header: {
+                    Text("Transmitter Settings", comment: "transmitter section")
                 }
-            } header: {
-                Text("Transmitter Settings", comment: "transmitter section")
-            }
 
-            Section {
-                SectionItem(
-                    title: Text("Last sync", comment: "transmitter last sync"),
-                    value: viewModel.lastSync
-                )
+                Section {
+                    SectionItem(
+                        title: Text("Last sync", comment: "transmitter last sync"),
+                        value: viewModel.lastSync
+                    )
 
-                Button(action: { self.isSharePresented = true }) {
-                    Text("Share Eversense logs", comment: "share logs")
-                }
-                .sheet(isPresented: $isSharePresented, onDismiss: {}, content: {
-                    ActivityViewController(activityItems: viewModel.getLogs())
-                })
+                    Button(action: { self.isSharePresented = true }) {
+                        Text("Share Eversense logs", comment: "share logs")
+                    }
+                    .sheet(isPresented: $isSharePresented, onDismiss: {}, content: {
+                        ActivityViewController(activityItems: viewModel.getLogs())
+                    })
 
-                Button(action: viewModel.readGlucose) {
-                    HStack {
-                        Text("Force sync", comment: "force transmitter sync")
-                        Spacer()
-                        if viewModel.forceSyncing {
-                            ActivityIndicator(isAnimating: .constant(true), style: .medium)
+                    Button(action: viewModel.readGlucose) {
+                        HStack {
+                            Text("Force sync", comment: "force transmitter sync")
+                            Spacer()
+                            if viewModel.forceSyncing {
+                                ActivityIndicator(isAnimating: .constant(true), style: .medium)
+                            }
                         }
                     }
-                }
-                .disabled(viewModel.forceSyncing)
+                    .disabled(viewModel.forceSyncing)
 
-                Button(action: {
-                    viewModel.showingDeleteConfirmation = true
-                }) {
-                    Text("Delete CGM", comment: "Label for CgmManager deletion button")
-                        .foregroundColor(guidanceColors.critical)
-                }
-                .actionSheet(isPresented: $viewModel.showingDeleteConfirmation) {
-                    removeCgmManagerActionSheet
+                    Button(action: {
+                        viewModel.showingDeleteConfirmation = true
+                    }) {
+                        Text("Delete CGM", comment: "Label for CgmManager deletion button")
+                            .foregroundColor(guidanceColors.critical)
+                    }
+                    .actionSheet(isPresented: $viewModel.showingDeleteConfirmation) {
+                        removeCgmManagerActionSheet
+                    }
                 }
             }
+            .elaraRows()
         }
+        .elaraListBackground()
         .listStyle(InsetGroupedListStyle())
         .navigationBarItems(trailing: Button(action: dismiss) {
             Text("Done", comment: "done button title")
